@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>金隅经营通</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="identityLabel">经营数据驾驶舱</p>
+          <h1 id="pageTitle">金隅经营通</h1>
+        </div>
+        <button class="icon-button" id="profileButton" type="button" aria-label="切换用户">
+          <span class="profile-dot"></span>
+        </button>
+      </header>
+
+      <section class="filters" aria-label="筛选条件">
+        <label>
+          <span>月份</span>
+          <select id="monthFilter"></select>
+        </label>
+        <label>
+          <span>范围</span>
+          <select id="cityFilter"></select>
+        </label>
+      </section>
+
+      <main id="view" class="view" tabindex="-1"></main>
+      <div id="hoverTip" class="hover-tip" role="status" aria-live="polite"></div>
+
+      <nav class="tabbar" aria-label="主导航">
+        <button class="tab-button is-active" type="button" data-tab="overview">
+          <span class="nav-icon grid"></span>
+          <span>总览</span>
+        </button>
+        <button class="tab-button" type="button" data-tab="assets">
+          <span class="nav-icon clipboard"></span>
+          <span>资产</span>
+        </button>
+        <button class="tab-button" type="button" data-tab="projects">
+          <span class="nav-icon building"></span>
+          <span>项目</span>
+        </button>
+        <button class="tab-button" type="button" data-tab="operations">
+          <span class="nav-icon bag"></span>
+          <span>经营</span>
+        </button>
+      </nav>
+    </div>
+
+    <dialog id="profileDialog" class="profile-dialog">
+      <form method="dialog">
+        <div class="dialog-head">
+          <h2>企业微信用户</h2>
+          <button class="plain-button" value="cancel" aria-label="关闭">×</button>
+        </div>
+        <label class="dialog-field">
+          <span>当前人员</span>
+          <select id="staffFilter"></select>
+        </label>
+        <p id="staffScope" class="scope-note"></p>
+        <button class="primary-button" id="applyStaff" value="default">应用</button>
+      </form>
+    </dialog>
+
+    <script src="./src/config.js"></script>
+    <script src="./src/mockData.js"></script>
+    <script src="./src/dataSource.js"></script>
+    <script src="./src/dataAdapter.js"></script>
+    <script src="./src/app.js"></script>
+  </body>
+</html>
