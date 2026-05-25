@@ -60,6 +60,7 @@
         rent_billed: Number(settle.rent_billed || 0),
         rent_paid: Number(settle.rent_paid || 0),
         arrears_amount: Number(settle.arrears_amount || 0),
+        arrears_months: Number(settle.arrears_months || 0),
         operating_expense: Number(settle.operating_expense || 0),
         collection_rate: percent(settle.rent_paid || 0, settle.rent_billed || 0)
       };
@@ -144,6 +145,26 @@
     return buckets;
   }
 
+  function buildArrearsAging(rows) {
+    const buckets = [
+      { name: "欠费3个月内", min: 0, max: 3, amount: 0, count: 0, color: "var(--blue)" },
+      { name: "欠费3-6个月", min: 3, max: 6, amount: 0, count: 0, color: "var(--amber)" },
+      { name: "欠费6-9个月", min: 6, max: 9, amount: 0, count: 0, color: "#ef6c3f" },
+      { name: "欠费9个月以上", min: 9, max: Infinity, amount: 0, count: 0, color: "var(--red)" }
+    ];
+
+    rows
+      .filter((row) => row.arrears_amount > 0)
+      .forEach((row) => {
+        const months = Number(row.arrears_months || 0);
+        const bucket = buckets.find((item) => months >= item.min && months < item.max) || buckets[0];
+        bucket.amount += row.arrears_amount;
+        bucket.count += 1;
+      });
+
+    return buckets;
+  }
+
   function buildDashboard({ data, month, staff, city }) {
     const scopedStores = scopeStores(data, staff, city);
     const rows = joinRows(data, month, scopedStores);
@@ -188,6 +209,7 @@
         businessBars,
         riskCounts,
         contractBuckets,
+        arrearsAging: buildArrearsAging(rows),
         riskProjects: [...projectRows].sort((a, b) => b.arrears - a.arrears).slice(0, 5),
         vacancy: [
           { name: "维护了租约信息", value: rows.filter((row) => row.status === "maintenance").length },

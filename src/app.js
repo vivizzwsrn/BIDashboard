@@ -212,12 +212,12 @@
     const { summary, charts } = vm;
     els.view.innerHTML = `
       <section class="metric-grid three">
-        ${metric("平均租金单价", `${summary.avgRentUnit.toFixed(2)} 元/㎡/月`, "已租面积")}
-        ${metric("空置面积", `${adapter.formatNumber(Math.round(summary.vacantArea))}㎡`, "招商口径", "warn")}
-        ${metric("欠费总额", adapter.formatWan(summary.arrearsTotal, 1), "月末余额", "danger")}
+        ${metric("平均租金单价（元/㎡/月）", summary.avgRentUnit.toFixed(2), "已租面积")}
+        ${metric("空置面积（㎡）", adapter.formatNumber(Math.round(summary.vacantArea)), "招商口径", "warn")}
+        ${metric("欠费总额（万）", (summary.arrearsTotal / 10000).toFixed(1), "月末余额", "danger")}
       </section>
       ${panel("合同到期分布", donutChart(charts.contractBuckets))}
-      ${panel("收益风险监控", horizontalBars(charts.riskProjects, "arrears"))}
+      ${panel("收益风险监控", horizontalBars(charts.arrearsAging, "aging"))}
       ${panel("空置铺位去化", horizontalBars(charts.vacancy, "vacancy"))}
     `;
   }
@@ -420,19 +420,29 @@
   }
 
   function horizontalBars(rows, mode) {
-    const max = Math.max(...rows.map((row) => mode === "arrears" ? row.arrears : row.value), 1);
+    const valueOf = (row) => {
+      if (mode === "arrears") return row.arrears;
+      if (mode === "aging") return row.amount;
+      return row.value;
+    };
+    const max = Math.max(...rows.map(valueOf), 1);
     return `
-      <div class="h-bars">
+      <div class="h-bars ${mode}-bars">
         ${rows
           .map((row) => {
-            const value = mode === "arrears" ? row.arrears : row.value;
-            const label = mode === "arrears" ? adapter.formatWan(value, 1) : `${value}`;
+            const value = valueOf(row);
+            const label = mode === "vacancy" ? `${value}` : adapter.formatWan(value, 1);
+            const detail = mode === "aging" ? `${label}，${row.count}户` : label;
+            const valueHtml =
+              mode === "aging"
+                ? `<strong class="aging-value"><span>${label}</span><small>${row.count}户</small></strong>`
+                : `<strong>${label}</strong>`;
             const width = Math.max((value / max) * 100, value ? 8 : 2);
             return `
-              <button type="button" data-insight-text="${row.name}：${label}">
+              <button type="button" data-insight-text="${row.name}：${detail}">
                 <span>${row.name}</span>
-                <i><b style="width:${width}%"></b></i>
-                <strong>${label}</strong>
+                <i><b style="width:${width}%;${row.color ? `background:${row.color}` : ""}"></b></i>
+                ${valueHtml}
               </button>
             `;
           })

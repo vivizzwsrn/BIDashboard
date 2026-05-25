@@ -44,6 +44,7 @@
 | rent_billed | 应收租金，单位元 |
 | rent_paid | 已收租金，单位元 |
 | arrears_amount | 欠费余额，单位元 |
+| arrears_months | 欠费账龄，单位月；用于 `3个月内 / 3-6个月 / 6-9个月 / 9个月以上` 风险分层 |
 | operating_expense | 运营支出，单位元 |
 
 ## 4. staff
